@@ -90,3 +90,12 @@ C {devices/lab_pin.sym} 20 -200 0 0 {name=p17 lab=VDD}
 C {devices/lab_pin.sym} 420 -200 0 0 {name=p18 lab=VDD}
 C {devices/lab_pin.sym} 420 -170 0 0 {name=p19 lab=VOUT}
 C {devices/gnd.sym} 520 120 0 0 {name=l1 lab=VSS}
+C {devices/lab_pin.sym} 20 -30 0 0 {name=p20 lab=N1ST}
+C {devices/lab_pin.sym} 20 30 0 0 {name=p21 lab=NTAIL}
+C {devices/lab_pin.sym} 220 -30 0 0 {name=p22 lab=N2}
+C {devices/lab_pin.sym} 220 30 0 0 {name=p23 lab=NTAIL}
+C {devices/lab_pin.sym} 180 -200 0 0 {name=p24 lab=N2}
+C {devices/lab_pin.sym} -20 -200 0 0 {name=p25 lab=N2}
+C {devices/lab_pin.sym} 380 0 0 0 {name=p26 lab=N1ST}
+C {devices/lab_pin.sym} 420 30 0 0 {name=p27 lab=VSS}
+C {devices/lab_pin.sym} 120 230 0 0 {name=p28 lab=VSS}
