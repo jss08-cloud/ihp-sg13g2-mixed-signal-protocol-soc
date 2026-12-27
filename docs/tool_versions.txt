@@ -1,0 +1,12 @@
+# Fill from the machine used for final runs.
+PDK repository: https://github.com/IHP-GmbH/IHP-Open-PDK
+PDK variant: SG13G2
+PDK commit: NOT YET RECORDED
+PDK working tree clean?: NOT YET CHECKED
+OS:
+ngspice:
+xschem:
+Magic:
+KLayout:
+Netgen:
+Python:
