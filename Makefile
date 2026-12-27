@@ -8,12 +8,13 @@ NGSPICE ?= ngspice
 VBN ?=
 VBP ?=
 
-.PHONY: help check-env pdk-audit bias-sweep sim-op sim-ac sim-tran sim-all drc lvs pex gds clean
+.PHONY: help check-env pdk-audit xschem-netlist bias-sweep sim-op sim-ac sim-tran sim-all drc lvs pex gds clean
 
 help:
 	@echo "Targets:"
 	@echo "  check-env   Check PDK and tool availability"
 	@echo "  pdk-audit   Inventory actual PDK model and technology files"
+	@echo "  xschem-netlist Netlist the OTA core with official SG13G2 symbols"
 	@echo "  bias-sweep  Sweep external VBN/VBP to find a usable operating point"
 	@echo "  sim-op      Run DC operating point; supply VBN=... VBP=..."
 	@echo "  sim-ac      Run differential AC; supply VBN=... VBP=..."
@@ -30,6 +31,11 @@ check-env:
 
 pdk-audit: check-env
 	$(PYTHON) scripts/pdk_audit.py --pdk-root "$(PDK_ROOT)" --variant "$(PDK)"
+
+xschem-netlist: check-env
+	@command -v xschem >/dev/null || (echo "Missing xschem"; exit 1)
+	mkdir -p sim/generated
+	XSCHEM_LIBRARY_PATH="$(PDK_ROOT)/$(PDK)/libs.tech/xschem" xschem -n -q -x -o sim/generated schematic/ota_core.sch
 
 bias-sweep: check-env
 	mkdir -p sim/generated sim/results
