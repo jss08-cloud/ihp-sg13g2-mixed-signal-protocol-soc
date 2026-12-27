@@ -12,8 +12,6 @@ layout/generated/
 layout/extracted/*
 !layout/extracted/.gitkeep
 *.mag.bak
-*.gds
-*.oas
 sim/pdk_config.local
 .env
 .venv/
