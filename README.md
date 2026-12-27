@@ -1,54 +1,89 @@
 # IHP SG13G2 Miller OTA — SMACD 2027
 
-A reproducible open-source analog design project targeting the IHP SG13G2 130 nm CMOS PDK.
+A compact two-stage Miller-compensated OTA project targeting the IHP SG13G2 130 nm open PDK.
 
-> **Status: scaffold / not yet simulated or physically verified.** This repository intentionally contains no fabricated performance claims. PDK model names, model sections, device parameters, DRC/LVS runsets, and extraction commands must be taken from the exact installed PDK revision and recorded in `docs/pdk_validation.md`.
+> **Status: design scaffold with an initial transistor-level Xschem core and ngspice templates. Not yet simulated or physically verified.** The numerical specifications and geometries are starting targets, not results. No DRC, LVS, PEX, GDS or silicon result is claimed.
 
-## Design objective
+## Architecture
 
-Build a compact two-stage Miller-compensated CMOS OTA and verify it through:
+- M1/M2: SG13G2 low-voltage NMOS differential pair.
+- M3/M4: SG13G2 low-voltage PMOS current-mirror load.
+- M5: NMOS tail-current source.
+- M6/M7: second common-source gain stage and PMOS current-source load.
+- RZ-CC: series Miller compensation.
+- VBN/VBP: external bias pins for initial core characterisation.
 
-1. PDK device characterisation and hand sizing.
-2. Xschem schematic capture and ngspice DC/AC/transient/PVT simulation.
-3. Magic/KLayout physical layout.
-4. DRC, Netgen LVS, parasitic extraction and post-layout simulation.
-5. Reproduction from a clean clone using Make targets.
+The first version intentionally exposes bias pins rather than adding a bias generator. This reduces scope and makes the core easier to characterise.
 
-The initial architecture uses an NMOS differential pair, PMOS active load, NMOS tail source, and a second common-source gain stage with PMOS current-source load. Biases are initially external so that the core can be characterised independently.
+## Targets (not measured results)
 
-## Important design status
+| Parameter | Target |
+|---|---:|
+| Nominal supply | 1.20 V, subject to device-terminal limit checks |
+| Load | 2 pF |
+| Initial CC | 1 pF, to be swept |
+| DC gain | >=50 dB |
+| GBW | >=5 MHz |
+| Phase margin | >=55 degrees |
+| CMRR | >=55 dB at 1 kHz |
+| PSRR+/- | >=45 dB at 1 kHz |
+| Slew rate | >=2 V/us |
+| Quiescent power | <=100 uW |
+| Temperature target | -40 C to +125 C, subject to model validity |
 
-- Process target: IHP SG13G2 130 nm.
-- Nominal supply target: 1.2 V, subject to selected-device voltage limits.
-- Initial load target: 2 pF.
-- Initial compensation target: 1 pF, to be swept.
-- Performance numbers in `docs/specification.md` are **targets only**.
-- No DRC, LVS, PEX, GDS, or PVT result is claimed until generated and checked with the actual PDK.
+See docs/specification.md and docs/hand_calculations.md.
+
+## PDK and model identifiers
+
+The project targets `ihp-sg13g2`. The official IHP documentation identifies the Xschem symbols/model subcircuits `sg13_lv_nmos` and `sg13_lv_pmos`, with `w`, `l`, `ng` and `m` parameters. The documented ngspice corner selector is `cornerMOSlv.lib`, typical section `mos_tt`. Verify these files in the exact local PDK commit before running.
+
+The PDK Xschem setup requires the IHP installer in `$PDK_ROOT/ihp-sg13g2/libs.tech/xschem/`; it installs the PSP103 NQS OSDI model needed by the MOS devices. Follow docs/pdk_validation.md.
+
+## Quick start
+
+```bash
+git clone https://github.com/jss08-cloud/ihp-sg13g2-mixed-signal-protocol-soc.git
+cd ihp-sg13g2-mixed-signal-protocol-soc
+
+# Set PDK_ROOT to the directory containing ihp-sg13g2/
+export PDK_ROOT="$HOME/eda/IHP-Open-PDK"
+
+make check-env
+make pdk-audit
+make bias-sweep
+```
+
+Inspect `sim/results/bias_sweep.dat` and choose a convergent VBN/VBP operating point. Then run:
+
+```bash
+make sim-op VBN=<chosen-volts> VBP=<chosen-volts>
+make sim-ac VBN=<chosen-volts> VBP=<chosen-volts>
+make sim-tran VBN=<chosen-volts> VBP=<chosen-volts>
+```
+
+These templates are starting points. Check convergence, operating regions and measurement methodology; do not report target values as achieved results.
 
 ## Repository map
 
-- `schematic/`: Xschem design and testbench schematics.
-- `sim/`: ngspice testbenches and model configuration template.
-- `layout/`: Magic/KLayout layout sources and generated outputs.
-- `scripts/`: validation, simulation, and report helpers.
-- `docs/`: architecture, sizing, PDK validation, results, and AI disclosure.
-- `paper/`: four-page challenge report source and figures.
+- `schematic/ota_core.sch`: initial Xschem transistor-level core.
+- `sim/`: ngspice bias, DC, AC and transient templates.
+- `scripts/`: PDK audit and deck rendering.
+- `layout/`: physical-design source placeholder; no layout/GDS yet.
+- `docs/`: architecture, sizing, PDK validation, physical flow and results ledger.
+- `paper/`: four-page paper outline.
 
-## Getting started
+## Physical verification status
 
-1. Install the official IHP Open PDK and the open-source tools.
-2. Record the exact PDK commit and tool versions in `docs/tool_versions.txt`.
-3. Read `docs/pdk_validation.md` before editing model includes or device names.
-4. Run:
+Magic/KLayout DRC, Netgen LVS, PEX and GDS export are not yet configured. The correct technology files and runsets must be selected from the pinned PDK revision and validated against an official IHP example before implementing those targets. See docs/physical_flow.md.
 
-```bash
-make help
-make check-env
-make pdk-audit
-```
+## Reproducibility
 
-Simulation targets are deliberately gated until the local PDK model configuration is complete. This avoids silently using an incorrect model or inventing PDK-specific identifiers.
+Record the PDK commit and tool versions in docs/tool_versions.txt. Do not commit PDK model files. Commit generated reports and final GDS only after they are actually produced and checked.
+
+## AI-use disclosure
+
+See docs/ai_usage.md. Edit it to reflect the actual human/AI work performed. The design owner must understand, reproduce and defend every result.
 
 ## License
 
-Design source and scripts: Apache-2.0 (see `LICENSE`). Documentation: CC-BY-4.0 unless a file states otherwise.
+Design source and scripts: Apache-2.0. Documentation: CC-BY-4.0. See LICENSE and LICENSE-DOCS.
