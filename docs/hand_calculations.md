@@ -1,6 +1,6 @@
-# First-pass hand calculations
+# First-pass hand calculations and device table
 
-These are estimates to seed PDK sweeps, not final device sizes.
+These are estimates to seed PDK sweeps, not final device sizes or verified results.
 
 ## First-stage transconductance
 For a conventional Miller-compensated two-stage OTA, use GBW ~= gm1/(2*pi*CC). With GBW=5 MHz and CC=1 pF:
@@ -13,16 +13,24 @@ Try gm6 around 140 uS. At gm/ID=10 V^-1, ID6 is about 14 uA. The rough output-po
 ## Compensation and power
 A common first estimate is RZ near 1/gm6: 7.14 kohm for gm6=140 uS. Sweep RZ and CC. With 4.2 uA tail current and roughly 14 uA second-stage current, expect about 22-26 uW at 1.2 V before extra bias overhead. Verify supply current from OP.
 
+## Candidate starting device table (NOT PDK-optimised)
+All dimensions are total W, not per-finger W. IHP SG13G2 symbols document w, l, ng (gate/finger count), m (multiplicity); confirm actual geometry after netlisting/layout.
+
+| Device | Type | W total | L | ng | m | Intended region |
+|---|---|---:|---:|---:|---:|---|
+| M1 | LV NMOS | 4 um | 0.26 um | 4 | 1 | Saturation |
+| M2 | LV NMOS | 4 um | 0.26 um | 4 | 1 | Saturation |
+| M3 | LV PMOS | 8 um | 0.26 um | 4 | 1 | Saturation |
+| M4 | LV PMOS | 8 um | 0.26 um | 4 | 1 | Saturation |
+| M5 | LV NMOS | 3 um | 0.52 um | 3 | 1 | Saturation |
+| M6 | LV NMOS | 8 um | 0.26 um | 4 | 1 | Saturation |
+| M7 | LV PMOS | 16 um | 0.26 um | 4 | 1 | Saturation |
+
+These are trial geometries only. The official LV MOS model documents a minimum channel length of 0.13 um and model maximum VDS of 1.5 V; verify exact geometry and voltage limits in your installed PDK. These trial sizes must be tuned from actual gm/ID and DC operating-point results.
+
 ## Device sizing method
-Do not calculate final W from generic mobility or threshold assumptions. Inspect the installed PDK; run ID-VGS sweeps at intended VDS/VSB; extract gm/ID, ID/W and gds/ID; choose geometry from the actual curves; verify saturation margin in the full OTA and across corners.
-
-## Candidate geometry sweep (not final)
-| Group | L candidates | W candidates |
-|---|---|---|
-| M1/M2 | 0.26, 0.39, 0.52 um | 2, 4, 6, 8 um |
-| M3/M4 | 0.26, 0.39, 0.52 um | 4, 8, 12, 16 um |
-| M5 | 0.39, 0.52, 0.78 um | 2, 3, 4, 6 um |
-| M6 | 0.26, 0.39, 0.52 um | 4, 8, 12, 16 um |
-| M7 | 0.26, 0.39, 0.52 um | 8, 12, 16, 24 um |
-
-Candidate sweep points only. Confirm legal geometry, finger and voltage-class rules in the pinned PDK.
+1. Run ID-VGS sweeps at intended VDS and VSB.
+2. Extract gm/ID, ID/W and gds/ID.
+3. Select widths and lengths from PDK data, not generic mobility assumptions.
+4. Verify all seven devices' operating regions and saturation margin in the complete OTA.
+5. Repeat at process and temperature corners.
